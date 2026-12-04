@@ -1,5 +1,8 @@
+
 import { useEffect, useState } from 'react';
-import { Button, Card, Col, Form, Row, Spinner, Table } from 'react-bootstrap';
+import {
+  Button, Card, Col, Form, Row, Spinner, Table, Alert
+} from 'react-bootstrap';
 import { sucursalService } from '../api/entidadService';
 import AlertaError from '../components/AlertaError';
 
@@ -7,11 +10,12 @@ export default function CrudEntidadPage() {
   const [items, setItems] = useState([]);
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState('');
+  const [exito, setExito] = useState('');
+
   const [formulario, setFormulario] = useState({
     nombre: '',
-    ciudad: '',
+    comuna: '',
     direccion: '',
-    telefono: '',
   });
 
   const cargarDatos = async () => {
@@ -32,16 +36,30 @@ export default function CrudEntidadPage() {
   }, []);
 
   const handleChange = (e) => {
-    setFormulario({ ...formulario, [e.target.name]: e.target.value });
+    setFormulario({
+      ...formulario,
+      [e.target.name]: e.target.value,
+    });
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+
     try {
       setError('');
+      setExito('');
+
       await sucursalService.crear(formulario);
-      setFormulario({ nombre: '', ciudad: '', direccion: '', telefono: '' });
+
+      setFormulario({
+        nombre: '',
+        comuna: '',
+        direccion: '',
+      });
+
+      setExito('Sucursal registrada correctamente.');
       await cargarDatos();
+
     } catch (err) {
       setError(err.message);
     }
@@ -50,48 +68,77 @@ export default function CrudEntidadPage() {
   const handleEliminar = async (id) => {
     try {
       setError('');
+      setExito('');
+
       await sucursalService.eliminar(id);
+
+      setExito('Sucursal eliminada correctamente.');
       await cargarDatos();
+
     } catch (err) {
       setError(err.message);
     }
   };
 
   return (
-    <div>
+    <div className="py-4">
       <h2 className="mb-3">Gestión de Sucursales</h2>
-      <AlertaError mensaje={error} onClose={() => setError('')} />
+
+      <AlertaError
+        mensaje={error}
+        onClose={() => setError('')}
+      />
+
+      {exito && (
+        <Alert
+          variant="success"
+          dismissible
+          onClose={() => setExito('')}
+        >
+          {exito}
+        </Alert>
+      )}
 
       <Row className="g-4">
         <Col md={4}>
           <Card className="shadow-sm">
-            <Card.Header as="h5">Nueva Sucursal</Card.Header>
+            <Card.Header as="h5">
+              Nueva Sucursal
+            </Card.Header>
+
             <Card.Body>
               <Form onSubmit={handleSubmit}>
-                <Form.Group className="mb-2">
-                  <Form.Label htmlFor="nombre">Nombre</Form.Label>
+
+                <Form.Group className="mb-3">
+                  <Form.Label htmlFor="nombre">
+                    Nombre
+                  </Form.Label>
                   <Form.Control
                     id="nombre"
                     name="nombre"
                     value={formulario.nombre}
                     onChange={handleChange}
-                    placeholder="Ej: Sucursal Centro"
+                    placeholder="Ej: Pulso Urbano Centro"
                   />
                 </Form.Group>
 
-                <Form.Group className="mb-2">
-                  <Form.Label htmlFor="ciudad">Ciudad / Comuna</Form.Label>
+                <Form.Group className="mb-3">
+                  <Form.Label htmlFor="comuna">
+                    Comuna
+                  </Form.Label>
                   <Form.Control
-                    id="ciudad"
-                    name="ciudad"
-                    value={formulario.ciudad}
+                    id="comuna"
+                    name="comuna"
+                    value={formulario.comuna}
                     onChange={handleChange}
-                    placeholder="Ej: Santiago"
+                    placeholder="Ej: Puerto Montt"
                   />
                 </Form.Group>
 
-                <Form.Group className="mb-2">
-                  <Form.Label htmlFor="direccion">Dirección</Form.Label>
+                <Form.Group className="mb-3">
+                  <Form.Label htmlFor="direccion">
+                    Dirección
+                  </Form.Label>
                   <Form.Control
                     id="direccion"
                     name="direccion"
@@ -101,20 +148,14 @@ export default function CrudEntidadPage() {
                   />
                 </Form.Group>
 
-                <Form.Group className="mb-3">
-                  <Form.Label htmlFor="telefono">Teléfono</Form.Label>
-                  <Form.Control
-                    id="telefono"
-                    name="telefono"
-                    value={formulario.telefono}
-                    onChange={handleChange}
-                    placeholder="Ej: +56912345678"
-                  />
-                </Form.Group>
-
-                <Button type="submit" variant="success" className="w-100">
+                <Button
+                  type="submit"
+                  variant="success"
+                  className="w-100"
+                >
                   Guardar Registro
                 </Button>
+
               </Form>
             </Card.Body>
           </Card>
@@ -122,11 +163,17 @@ export default function CrudEntidadPage() {
 
         <Col md={8}>
           <Card className="shadow-sm">
-            <Card.Header as="h5">Registros Existentes</Card.Header>
+            <Card.Header as="h5">
+              Registros Existentes
+            </Card.Header>
+
             <Card.Body>
               {cargando ? (
                 <div className="text-center py-4">
-                  <Spinner animation="border" role="status" />
+                  <Spinner
+                    animation="border"
+                    role="status"
+                  />
                 </div>
               ) : (
                 <Table striped bordered hover responsive>
@@ -134,15 +181,19 @@ export default function CrudEntidadPage() {
                     <tr>
                       <th>ID</th>
                       <th>Nombre</th>
-                      <th>Ciudad</th>
+                      <th>Comuna</th>
                       <th>Dirección</th>
                       <th>Acciones</th>
                     </tr>
                   </thead>
+
                   <tbody>
                     {items.length === 0 ? (
                       <tr>
-                        <td colSpan="5" className="text-center text-muted">
+                        <td
+                          colSpan="5"
+                          className="text-center text-muted"
+                        >
                           No hay registros disponibles.
                         </td>
                       </tr>
@@ -151,13 +202,15 @@ export default function CrudEntidadPage() {
                         <tr key={item.id}>
                           <td>{item.id}</td>
                           <td>{item.nombre}</td>
-                          <td>{item.ciudad || item.comuna}</td>
+                          <td>{item.comuna}</td>
                           <td>{item.direccion}</td>
                           <td>
                             <Button
                               variant="outline-danger"
                               size="sm"
-                              onClick={() => handleEliminar(item.id)}
+                              onClick={() =>
+                                handleEliminar(item.id)
+                              }
                             >
                               Eliminar
                             </Button>
