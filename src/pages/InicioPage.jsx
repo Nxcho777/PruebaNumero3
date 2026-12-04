@@ -1,23 +1,67 @@
-import { Button, Card, Col, Row } from 'react-bootstrap';
+import { Button, Card, Row, Col } from 'react-bootstrap';
 import { Link } from 'react-router-dom';
 
 export default function InicioPage() {
+  const modulos = [
+    {
+      titulo: 'Sucursales',
+      descripcion: 'Administra las sedes del gimnasio.',
+      ruta: '/sucursales',
+      icono: '🏢',
+    },
+    {
+      titulo: 'Planes de Membresía',
+      descripcion: 'Gestiona los planes disponibles.',
+      ruta: '/planes',
+      icono: '📋',
+    },
+    {
+      titulo: 'Gestión de Socios',
+      descripcion: 'Registra y administra los socios.',
+      ruta: '/socios',
+      icono: '👥',
+    },
+    {
+      titulo: 'Reservas de Clases',
+      descripcion: 'Gestiona las reservas y los cupos.',
+      ruta: '/reservas',
+      icono: '📅',
+    },
+  ];
+
   return (
-    <Row className="justify-content-center mt-4">
-      <Col md={8}>
-        <Card className="shadow-sm">
-          <Card.Body className="p-4">
-            <Card.Title as="h2">Panel de Gestión Operativa</Card.Title>
-            <Card.Text className="text-muted">
-              Aplicación frontend desarrollada en React + Vite conectada a la API RESTful
-              de Spring Boot. Selecciona un módulo para gestionar los registros.
-            </Card.Text>
-            <Button as={Link} to="/sucursales" variant="primary">
-              Ir a Gestión de Sucursales
-            </Button>
-          </Card.Body>
-        </Card>
-      </Col>
-    </Row>
+    <div className="py-4">
+      <div className="bg-dark text-white rounded p-5 mb-4">
+        <h1>Pulso Urbano Gym</h1>
+        <p className="lead mb-0">
+          Sistema de gestión integral del gimnasio.
+        </p>
+      </div>
+
+      <h3 className="mb-4">Panel de Administración</h3>
+
+      <Row className="g-4">
+        {modulos.map((modulo) => (
+          <Col xs={12} md={6} key={modulo.ruta}>
+            <Card className="h-100 shadow-sm">
+              <Card.Body>
+                <h2>{modulo.icono}</h2>
+                <Card.Title>{modulo.titulo}</Card.Title>
+                <Card.Text>
+                  {modulo.descripcion}
+                </Card.Text>
+                <Button
+                  as={Link}
+                  to={modulo.ruta}
+                  variant="dark"
+                >
+                  Ir al módulo
+                </Button>
+              </Card.Body>
+            </Card>
+          </Col>
+        ))}
+      </Row>
+    </div>
   );
 }
